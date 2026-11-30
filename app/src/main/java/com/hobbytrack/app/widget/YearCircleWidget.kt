@@ -31,14 +31,21 @@ import java.time.LocalDate
 class YearCircleWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        // Рисуем ровно один bitmap ДО provideContent (требование FR-6.3)
-        val opts = android.appwidget.AppWidgetManager.getInstance(context)
-            .getAppWidgetOptions(com.hobbytrack.app.widget.GlanceIdCompat.toInt(id))
-        val dpW = opts.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 200)
-        val dpH = opts.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200)
+        // Рисуем ровно один bitmap ДО provideContent (требование FR-6.3).
+        // appWidgetId может быть недоступен/некорректен — берём безопасный размер по умолчанию.
+        val awm = android.appwidget.AppWidgetManager.getInstance(context)
+        val appWidgetId = GlanceIdCompat.toInt(id)
+        val opts = if (appWidgetId > 0) {
+            runCatching { awm.getAppWidgetOptions(appWidgetId) }.getOrNull()
+        } else null
+        val dpW = opts?.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0) ?: 0
+        val dpH = opts?.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
         val density = context.resources.displayMetrics.density
-        val w = (dpW * density).toInt().coerceIn(64, MAX_SIDE_PX)
-        val h = (dpH * density).toInt().coerceIn(64, MAX_SIDE_PX)
+        // Если лаунчер не отдал размеры (большой виджет на рабочем столе) — разумный дефолт 3x2
+        val effW = if (dpW > 0) dpW else 220
+        val effH = if (dpH > 0) dpH else 150
+        val w = (effW * density).toInt().coerceIn(64, MAX_SIDE_PX)
+        val h = (effH * density).toInt().coerceIn(64, MAX_SIDE_PX)
         val bitmap = runCatching { drawYearCircle(w, h) }.getOrNull()
 
         provideContent {

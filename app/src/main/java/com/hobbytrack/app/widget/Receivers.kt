@@ -27,6 +27,16 @@ class YearCircleWidgetReceiver : GlanceAppWidgetReceiver() {
 /** Receiver виджета «Подготовка» (FR-6.2). */
 class PrepareWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = PrepareWidget()
+
+    companion object {
+        /** Явное мгновенное обновление после записи данных (FR-6.3). */
+        suspend fun refreshNow(context: Context) {
+            val w = PrepareWidget()
+            GlanceAppWidgetManagerCompat.allIds(context, PrepareWidgetReceiver::class.java).forEach { id ->
+                runCatching { w.update(context, id) }
+            }
+        }
+    }
 }
 
 /** Получение GlanceId по классическим appWidgetId (для явного update после записи). */

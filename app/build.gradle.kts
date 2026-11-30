@@ -17,7 +17,7 @@ android {
         minSdk = 36
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1-stage0"
+        versionName = "0.1.2-widget-fix"
         // Экспорт схемы Room с первого дня (NFR, раздел 12 SPEC)
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
