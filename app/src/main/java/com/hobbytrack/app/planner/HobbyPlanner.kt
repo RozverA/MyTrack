@@ -83,4 +83,28 @@ class HobbyPlanner(private val db: AppDb) {
     companion object {
         const val REST_SERIES_DAYS = 4 // серия для выходного (Приложение А)
     }
+
+/** Решение планировщика для UI (экран «Сегодня»). */
+data class PlannerDecision(
+    val moduleId: String,
+    val title: String,
+    val reason: String,
+    val restDay: Boolean,
+)
+
+/** Статические помощники для UI и Worker'ов. */
+object PlannerOps {
+
+    /** FR-5.1: план на сегодня. */
+    suspend fun plan(db: AppDb): PlannerDecision? {
+        val s = HobbyPlanner(db).today() ?: return null
+        return if (s.restDay) {
+            PlannerDecision(s.moduleId, s.title, "серия из ${HobbyPlanner.REST_SERIES_DAYS} дней", restDay = true)
+        } else {
+            PlannerDecision(s.moduleId, s.title, if (s.taskId != null) "близкий дедлайн" else "давно не трогали", restDay = false)
+        }
+    }
+
+    /** FR-5.2: ручная замена — причина «есть вдохновение на X», вес растёт после 3 подряд. */
+    suspend fun recordManualOverride(db: AppDb, moduleId: String) = HobbyPlanner(db).recordManualChoice(moduleId)
 }

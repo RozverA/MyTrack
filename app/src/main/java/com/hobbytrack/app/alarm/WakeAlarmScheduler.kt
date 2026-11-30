@@ -78,4 +78,19 @@ object WakeAlarmScheduler {
             if (pi != null) am.cancel(pi)
         }
     }
+
+    /** Переставить будильник с учётом текущих настроек (выходные, отпуск — FR-8.2). */
+    fun rescheduleAll(context: Context) {
+        val db = com.hobbytrack.app.data.AppDb.get(context)
+        kotlinx.coroutines.runBlocking {
+            val targetMin = db.settingsDao().get("alarm_target_minutes")?.toIntOrNull() ?: (6 * 60 + 40)
+            val weekends = db.settingsDao().get("alarm_weekend") == "true"
+            if (com.hobbytrack.app.data.Repository(db).onVacation()) {
+                cancelAll(context) // FR-8.2: в отпуске будильник заглушён
+                return@runBlocking
+            }
+            val next = nextTrigger(LocalTime.ofSecondOfDay(targetMin.toLong() * 60), weekends)
+            schedule(context, next, targetMin, 0)
+        }
+    }
 }

@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 class HobbyTrackApp : Application() {
 
     val db: AppDb by lazy { AppDb.get(this) }
+    val repo: com.hobbytrack.app.data.Repository by lazy { com.hobbytrack.app.data.Repository(db) }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
