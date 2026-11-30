@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,7 @@ import com.hobbytrack.app.data.MorningDayRow
 import com.hobbytrack.app.morning.MorningRitual
 import com.hobbytrack.app.tokens.TokenPeriod
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.put
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -99,7 +101,7 @@ fun MorningScreen(app: HobbyTrackApp) {
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.morning_percent, percent), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.morning_percent).format(percent), style = MaterialTheme.typography.titleLarge)
                     support?.let {
                         Spacer(Modifier.height(6.dp))
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
@@ -111,7 +113,7 @@ fun MorningScreen(app: HobbyTrackApp) {
         if (!onVacation) items(MorningRitual.BASE_STEPS.map { it.key }) { key ->
             StepRow(
                 label = stepLabel(key),
-                weight = MorningRitual.BASE_STEPS.first { it.key == key }.weight,
+                weight = MorningRitual.BASE_STEPS.first { it.key == key }.weight.toInt(),
                 checked = if (key == "wake") wakeActual != null else key in steps,
                 enabled = key != "wake", // «встал» приходит из будильника
                 onToggle = { on ->
@@ -131,7 +133,7 @@ fun MorningScreen(app: HobbyTrackApp) {
         if (!onVacation) items(MorningRitual.BONUS_STEPS.map { it.key }) { key ->
             StepRow(
                 label = stepLabel(key),
-                weight = MorningRitual.BONUS_STEPS.first { it.key == key }.weight,
+                weight = MorningRitual.BONUS_STEPS.first { it.key == key }.weight.toInt(),
                 checked = key in steps,
                 enabled = true,
                 onToggle = { on ->

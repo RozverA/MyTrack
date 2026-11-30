@@ -101,7 +101,7 @@ class DailyTokensWorker(context: Context, params: WorkerParameters) :
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
                 androidx.work.ExistingPeriodicWorkPolicy.KEEP,
-                androidx.work.PeriodicWorkRequestBuilder<DailyTokensWorker>(1, java.time.Duration.ofDays(1))
+                androidx.work.PeriodicWorkRequest.Builder(DailyTokensWorker::class.java, 1, java.time.Duration.ofDays(1))
                     .build(),
             )
         }

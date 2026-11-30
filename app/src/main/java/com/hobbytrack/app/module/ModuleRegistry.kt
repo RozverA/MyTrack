@@ -17,8 +17,9 @@ object ModuleRegistry {
     suspend fun syncFromAssets(context: Context, db: AppDb) {
         val dao = db.moduleDao()
         val existing = mutableMapOf<String, Boolean>()
-        // читаем текущие состояния (обход через Flow первой эмиссии недопустим в suspend без collect,
-        // поэтому используем простой запрос через enabledModules + полный список отдельно)
+        // Читаем текущие состояния: обход Flow первой эмиссии недопустим в suspend без collect,
+        // поэтому берём срез из синхронного запроса allOnce.
+        existing.putAll(dao.allOnce().associate { it.id to it.enabled })
         context.assets.list("modules")?.forEach { name ->
             if (!name.endsWith(".json")) return@forEach
             val text = context.assets.open("modules/$name").bufferedReader().use { it.readText() }

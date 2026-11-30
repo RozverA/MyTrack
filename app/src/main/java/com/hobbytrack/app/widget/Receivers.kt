@@ -35,6 +35,6 @@ object GlanceAppWidgetManagerCompat {
         val awm = android.appwidget.AppWidgetManager.getInstance(context)
         val component = android.content.ComponentName(context, receiver)
         // Фабрика GlanceId(appWidgetId) — public в glance-appwidget
-        return awm.getAppWidgetIds(component).map { id -> GlanceId.create(id) }
+        return awm.getAppWidgetIds(component).map { id -> GlanceId(id.toString()) }
     }
 }

@@ -127,7 +127,7 @@ class AlarmActivity : ComponentActivity() {
     private fun onNotUp(app: HobbyTrackApp, targetMin: Int, attempt: Int) {
         log(app, "not_up", attempt)
         val repeatMin = runCatching {
-            kotlin.runBlocking { app.db.settingsDao().get("alarm_repeat_minutes")?.toIntOrNull() } ?: 5
+            kotlinx.coroutines.runBlocking { app.db.settingsDao().get("alarm_repeat_minutes")?.toIntOrNull() } ?: 5
         }.getOrDefault(5)
         WakeAlarmScheduler.schedule(
             app,

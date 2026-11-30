@@ -8,11 +8,12 @@ import android.graphics.Paint
 import androidx.glance.GlanceId
 import androidx.glance.Image
 import androidx.glance.ImageProvider
-import androidx.glance.Modifier
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.modifier
+import androidx.glance.valueProviders.ColorProvider
 import androidx.glance.text.Text
 import androidx.glance.unit.ColorProvider
 import java.time.LocalDate
@@ -50,7 +51,7 @@ class YearCircleWidget : GlanceAppWidget() {
                 // Запасной текстовый layout без картинок (FR-6.3)
                 Text(
                     text = fallbackLabel(),
-                    color = ColorProvider(Color.WHITE),
+                    color = colorResource(android.R.color.white),
                 )
             }
         }

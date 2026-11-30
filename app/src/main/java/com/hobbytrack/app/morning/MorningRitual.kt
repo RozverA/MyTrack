@@ -9,7 +9,7 @@ import java.time.LocalTime
 object MorningRitual {
 
     /** Базовые шаги, вес в процентах. Порядок отображения фиксированный (FR-4). */
-    data class Step(val key: String, val labelRes: String, val weight: Double, val isBonus: Boolean = false)
+    data class Step(val key: String, val labelRes: Int, val weight: Double, val isBonus: Boolean = false)
 
     val BASE_STEPS = listOf(
         Step("wake", "morning_step_wake", 20.0),          // градуируется по коридору (FR-4.2)

@@ -2,7 +2,8 @@ package com.hobbytrack.app
 
 import android.app.Application
 import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.PeriodicWorkRequest
+import java.time.Duration
 import androidx.work.WorkManager
 import com.hobbytrack.app.data.AppDb
 import com.hobbytrack.app.module.ModuleRegistry
@@ -31,7 +32,7 @@ class HobbyTrackApp : Application() {
             WorkManager.getInstance(this@HobbyTrackApp).enqueueUniquePeriodicWork(
                 "task-lifecycle",
                 ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequestBuilder<TaskLifecycleWorker>(1, java.time.Duration.ofHours(1))
+                PeriodicWorkRequest.Builder(TaskLifecycleWorker::class.java, 1, Duration.ofHours(1))
                     .build(),
             )
         }

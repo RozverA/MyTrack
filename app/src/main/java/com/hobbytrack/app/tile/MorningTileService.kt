@@ -7,6 +7,7 @@ import android.service.quicksettings.TileService
 import com.hobbytrack.app.MainActivity
 import com.hobbytrack.app.R
 import java.time.DayOfWeek
+import androidx.work.WorkManager
 import java.time.LocalDate
 import kotlin.concurrent.thread
 
@@ -50,11 +51,10 @@ class MorningTileService : TileService() {
             }.getOrDefault(0)
             val weekend = LocalDate.now().dayOfWeek == DayOfWeek.SATURDAY ||
                 LocalDate.now().dayOfWeek == DayOfWeek.SUNDAY
-            mainExecutor.post {
-                tile.contentDescription = if (weekend) "$done/12" else "$done/10"
-                tile.value = "$done"
-                tile.update()
-            }
+            tile.label = if (weekend) "Утро $done/12" else "Утро $done/10"
+            tile.update()
+            // Синк запускаем и из плитки: фоновый синк — не гарантия (FR-9.3)
+            runCatching { com.hobbytrack.app.sync.SyncScheduler.scheduleNow(applicationContext) }
         }
     }
 }

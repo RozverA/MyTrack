@@ -71,7 +71,7 @@ class Repository(private val db: AppDb) {
                 category = category,
                 amount = amount,
                 grantedAt = nowMs,
-                expiresAt = tokens.TokenPeriod.expiry(today)
+                expiresAt = com.hobbytrack.app.tokens.TokenPeriod.expiry(today)
                     .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),
                 source = source,
                 leftAmount = amount,
@@ -100,9 +100,9 @@ class Repository(private val db: AppDb) {
 
     /** Сколько сгорит в текущем окне предупреждения (FR-7.6). */
     suspend fun expiringSoon(now: java.time.LocalDate = java.time.LocalDate.now()): List<TokenBatchRow> =
-        db.tokenDao().expiredBatches(now.plusDays(tokens.TokenPeriod.EXPIRY_WARN_DAYS.toLong())
+        db.tokenDao().expiredBatches(now.plusDays(com.hobbytrack.app.tokens.TokenPeriod.EXPIRY_WARN_DAYS.toLong())
             .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli())
-            .filter { tokens.TokenPeriod.shouldWarn(
+            .filter { com.hobbytrack.app.tokens.TokenPeriod.shouldWarn(
                 java.time.Instant.ofEpochMilli(it.expiresAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate(), now) }
 
     // ---------- Отпуск (FR-8) ----------
