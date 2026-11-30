@@ -101,7 +101,7 @@ class DailyTokensWorker(context: Context, params: WorkerParameters) :
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
                 androidx.work.ExistingPeriodicWorkPolicy.KEEP,
-                androidx.work.PeriodicWorkRequest.Builder(DailyTokensWorker::class.java, 1, java.time.Duration.ofDays(1))
+                androidx.work.PeriodicWorkRequest.Builder(DailyTokensWorker::class.java, 1, java.util.concurrent.TimeUnit.DAYS)
                     .build(),
             )
         }
@@ -119,7 +119,7 @@ class HobbyReminderWorker(context: Context, params: WorkerParameters) :
         val app = applicationContext as HobbyTrackApp
         try {
             // Переиспользуем логику планировщика из TaskLifecycleWorker без дублирования БД-проходов
-            WorkManager.getInstance(context)
+            WorkManager.getInstance(applicationContext)
                 .enqueue(androidx.work.OneTimeWorkRequestBuilder<TaskLifecycleWorker>().build())
             return Result.success()
         } catch (e: Exception) {

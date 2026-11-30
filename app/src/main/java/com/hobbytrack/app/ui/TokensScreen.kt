@@ -19,6 +19,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -35,6 +37,7 @@ import java.time.LocalDate
  */
 @Composable
 fun TokensScreen(app: HobbyTrackApp) {
+    val scope = rememberCoroutineScope()
     var snapshot by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     var expiringCount by remember { mutableStateOf(0) }
     var expiringDay by remember { mutableStateOf("") }
@@ -92,7 +95,7 @@ fun TokensScreen(app: HobbyTrackApp) {
                         }
                         OutlinedButton(
                             onClick = {
-                                app.scope.launch {
+                                scope.launch {
                                     // Списание FIFO из старейшей партии (FR-7.3)
                                     app.repo.spendTokens(c, 1)
                                     tick++

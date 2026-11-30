@@ -32,7 +32,7 @@ class HobbyTrackApp : Application() {
             WorkManager.getInstance(this@HobbyTrackApp).enqueueUniquePeriodicWork(
                 "task-lifecycle",
                 ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequest.Builder(TaskLifecycleWorker::class.java, 1, Duration.ofHours(1))
+                PeriodicWorkRequest.Builder(TaskLifecycleWorker::class.java, 1, java.util.concurrent.TimeUnit.HOURS)
                     .build(),
             )
         }

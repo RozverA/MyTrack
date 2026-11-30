@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -122,7 +123,7 @@ private fun SectionQueue(app: HobbyTrackApp, moduleId: String, section: String?)
             }
         }
     }) { Text(stringResource(R.string.task_add)) }
-    androidx.compose.foundation.text.BasicTextField(
+    OutlinedTextField(
         value = title,
         onValueChange = { title = it },
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),

@@ -44,15 +44,17 @@ class MorningTileService : TileService() {
         // В выходные и отпуске плитка просто доступна вручную (FR-4.4), не подсвечивается как долг
         thread {
             val done = runCatching {
+                kotlinx.coroutines.runBlocking {
                 db.morningDao().byDate(today)?.stepsJson?.let { json ->
                     // считаем отмеченные шаги по числу true в JSON шагов ритуала
                     Regex(""":\s*true""").findAll(json).count()
                 } ?: 0
+                }
             }.getOrDefault(0)
             val weekend = LocalDate.now().dayOfWeek == DayOfWeek.SATURDAY ||
                 LocalDate.now().dayOfWeek == DayOfWeek.SUNDAY
             tile.label = if (weekend) "Утро $done/12" else "Утро $done/10"
-            tile.update()
+            com.hobbytrack.app.widget.WidgetRefresh.all(this)
             // Синк запускаем и из плитки: фоновый синк — не гарантия (FR-9.3)
             runCatching { com.hobbytrack.app.sync.SyncScheduler.scheduleNow(applicationContext) }
         }

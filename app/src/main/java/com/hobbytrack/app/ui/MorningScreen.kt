@@ -31,6 +31,8 @@ import com.hobbytrack.app.R
 import com.hobbytrack.app.data.MorningDayRow
 import com.hobbytrack.app.morning.MorningRitual
 import com.hobbytrack.app.tokens.TokenPeriod
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.text.intl.Locale
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.put
@@ -46,11 +48,12 @@ import java.time.LocalTime
 @Composable
 fun MorningScreen(app: HobbyTrackApp) {
     val today = LocalDate.now().toString()
+    val scope = rememberCoroutineScope()
     var steps by remember { mutableStateOf(setOf<String>()) }
     var exerciseLevel by remember { mutableStateOf(0) }
     var wakeActual by remember { mutableStateOf<LocalTime?>(null) }
     var percent by remember { mutableStateOf(0.0) }
-    var support by remember { mutableStateOf<String?>(null) }
+    var supportBranch by remember { mutableStateOf(SupportBranch.NORMAL) }
     var onVacation by remember { mutableStateOf(false) }
     var tokensEnabled by remember { mutableStateOf(true) }
     var saved by remember { mutableStateOf(false) }
@@ -82,7 +85,19 @@ fun MorningScreen(app: HobbyTrackApp) {
         val recent = app.db.morningDao().countedRecent(3).map { it.percent }
         val yesterdayVacation = app.repo.onVacation(LocalDate.now().minusDays(1).toString())
         val branch = SupportBranch.pick(yesterdayVacation, LocalDate.now().dayOfWeek, recent)
-        support = supportText(branch, app.db.settingsDao().get("support_last_$today"))
+        supportBranch = branch
+    }
+
+    // Пересчёт процента при каждом изменении шагов
+    LaunchedEffect(steps, exerciseLevel, wakeActual) {
+        val targetMin = app.db.settingsDao().get("alarm_target_minutes")?.toIntOrNull() ?: (6 * 60 + 40)
+        percent = MorningRitual.percent(
+            checked = steps,
+            exerciseLevel = exerciseLevel,
+            wakeActual = wakeActual,
+            wakeTarget = LocalTime.ofSecondOfDay(targetMin.toLong() * 60),
+            corridorLateMinutes = 30,
+        )
     }
 
     val isWeekend = LocalDate.now().dayOfWeek == DayOfWeek.SATURDAY || LocalDate.now().dayOfWeek == DayOfWeek.SUNDAY
@@ -102,10 +117,9 @@ fun MorningScreen(app: HobbyTrackApp) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.morning_percent).format(percent), style = MaterialTheme.typography.titleLarge)
-                    support?.let {
-                        Spacer(Modifier.height(6.dp))
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-                    }
+                    val text = supportText(supportBranch, null)
+                    Spacer(Modifier.height(6.dp))
+                    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -113,38 +127,38 @@ fun MorningScreen(app: HobbyTrackApp) {
         if (!onVacation) items(MorningRitual.BASE_STEPS.map { it.key }) { key ->
             StepRow(
                 label = stepLabel(key),
-                weight = MorningRitual.BASE_STEPS.first { it.key == key }.weight.toInt(),
+                weight = MorningRitual.BASE_STEPS.first { it.key == key }.weight,
                 checked = if (key == "wake") wakeActual != null else key in steps,
                 enabled = key != "wake", // «встал» приходит из будильника
                 onToggle = { on ->
                     steps = if (on) steps + key else steps - key
-                    recompute(app, today, steps, exerciseLevel, wakeActual, tokensEnabled, isWeekend) { saved = true }
+                    recompute(app, scope, today, steps, exerciseLevel, wakeActual, tokensEnabled, isWeekend) { saved = true }
                 },
-                extra = if (key == "exercise") {
+                extra = if (key != "exercise") null else @Composable {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(exerciseLevel == 0, { exerciseLevel = 0; recompute(app, today, steps, 0, wakeActual, tokensEnabled, isWeekend) { saved = true } }) { Text(stringResource(R.string.morning_exercise_none)) }
-                        FilterChip(exerciseLevel == 1, { exerciseLevel = 1; recompute(app, today, steps, 1, wakeActual, tokensEnabled, isWeekend) { saved = true } }) { Text(stringResource(R.string.morning_exercise_light)) }
-                        FilterChip(exerciseLevel == 2, { exerciseLevel = 2; recompute(app, today, steps, 2, wakeActual, tokensEnabled, isWeekend) { saved = true } }) { Text(stringResource(R.string.morning_exercise_strength)) }
+                        FilterChip(exerciseLevel == 0, { exerciseLevel = 0; recompute(app, scope, today, steps, 0, wakeActual, tokensEnabled, isWeekend) { saved = true } }, label = { Text(stringResource(R.string.morning_exercise_none)) })
+                        FilterChip(exerciseLevel == 1, { exerciseLevel = 1; recompute(app, scope, today, steps, 1, wakeActual, tokensEnabled, isWeekend) { saved = true } }, label = { Text(stringResource(R.string.morning_exercise_light)) })
+                        FilterChip(exerciseLevel == 2, { exerciseLevel = 2; recompute(app, scope, today, steps, 2, wakeActual, tokensEnabled, isWeekend) { saved = true } }, label = { Text(stringResource(R.string.morning_exercise_strength)) })
                     }
-                } else null,
+                },
             )
         }
         if (!onVacation) item { Text("Бонусы сверх 100%:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
         if (!onVacation) items(MorningRitual.BONUS_STEPS.map { it.key }) { key ->
             StepRow(
                 label = stepLabel(key),
-                weight = MorningRitual.BONUS_STEPS.first { it.key == key }.weight.toInt(),
+                weight = MorningRitual.BONUS_STEPS.first { it.key == key }.weight,
                 checked = key in steps,
                 enabled = true,
                 onToggle = { on ->
                     steps = if (on) steps + key else steps - key
-                    recompute(app, today, steps, exerciseLevel, wakeActual, tokensEnabled, isWeekend) { saved = true }
+                    recompute(app, scope, today, steps, exerciseLevel, wakeActual, tokensEnabled, isWeekend) { saved = true }
                 },
                 extra = null,
             )
         }
         item {
-            if (saved) Text("Сохранено. Максимум 107%, база ${MorningRitual.baseWeightsSum()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (saved) Text("Сохранено. Максимум 107%, база ${MorningRitual.baseWeightsSum().toInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item { Spacer(Modifier.height(24.dp)) }
     }
@@ -171,6 +185,7 @@ private fun StepRow(label: String, weight: Double, checked: Boolean, enabled: Bo
 /** Пересчёт процента и начисление бонуса в общий пул (FR-4.3): ≤75% → 0, 76–99% → +0.1, ≥100% → +0.2. */
 private fun recompute(
     app: HobbyTrackApp,
+    scope: kotlinx.coroutines.CoroutineScope,
     today: String,
     steps: Set<String>,
     exerciseLevel: Int,
@@ -179,17 +194,19 @@ private fun recompute(
     weekend: Boolean,
     onSaved: () -> Unit,
 ) {
-    app.scope.launch {
+    scope.launch {
         val targetMin = app.db.settingsDao().get("alarm_target_minutes")?.toIntOrNull() ?: (6 * 60 + 40)
         val p = MorningRitual.percent(steps, exerciseLevel, wakeActual, LocalTime.ofSecondOfDay(targetMin.toLong() * 60), 30)
+        val prevBonus = app.db.morningDao().byDate(today)?.bonusTokens ?: 0.0
         val bonus = if (tokensEnabled && !weekend) MorningRitual.tokenBonus(p) else 0.0
         val json = buildJsonObject {
             for (k in steps) put(k, true)
             put("exercise_level", exerciseLevel)
         }.toString()
         app.db.morningDao().upsert(MorningDayRow(date = today, percent = p, stepsJson = json, bonusTokens = bonus, counted = !weekend))
-        if (bonus > 0) {
-            app.repo.grantTokens(TokenCategoryPools.COMMON, bonus, source = "morning")
+        // Начисляем только разницу, чтобы не фармить при повторных переключениях
+        if (bonus > prevBonus) {
+            app.repo.grantTokens(TokenCategoryPools.COMMON, bonus - prevBonus, source = "morning")
             com.hobbytrack.app.widget.WidgetRefresh.all(app)
         }
         onSaved()

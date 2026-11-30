@@ -11,9 +11,8 @@ import androidx.glance.ImageProvider
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.Box
+import androidx.glance.layout.Modifier
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.modifier
-import androidx.glance.valueProviders.ColorProvider
 import androidx.glance.text.Text
 import androidx.glance.unit.ColorProvider
 import java.time.LocalDate
@@ -33,25 +32,29 @@ class YearCircleWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         // Рисуем ровно один bitmap ДО provideContent (требование FR-6.3)
-        val sizePx = currentSize(context, id)
-        val w = sizePx.width.coerceIn(64, MAX_SIDE_PX)
-        val h = sizePx.height.coerceIn(64, MAX_SIDE_PX)
+        val opts = android.appwidget.AppWidgetManager.getInstance(context)
+            .getAppWidgetOptions(com.hobbytrack.app.widget.GlanceIdCompat.toInt(id))
+        val dpW = opts.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 200)
+        val dpH = opts.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200)
+        val density = context.resources.displayMetrics.density
+        val w = (dpW * density).toInt().coerceIn(64, MAX_SIDE_PX)
+        val h = (dpH * density).toInt().coerceIn(64, MAX_SIDE_PX)
         val bitmap = runCatching { drawYearCircle(w, h) }.getOrNull()
 
         provideContent {
             if (bitmap != null) {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = androidx.glance.layout.Modifier.fillMaxSize()) {
                     Image(
                         provider = ImageProvider(bitmap),
                         contentDescription = "Круг года",
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = androidx.glance.layout.Modifier.fillMaxSize(),
                     )
                 }
             } else {
                 // Запасной текстовый layout без картинок (FR-6.3)
                 Text(
                     text = fallbackLabel(),
-                    color = colorResource(android.R.color.white),
+                    color = ColorProvider(Color.WHITE),
                 )
             }
         }

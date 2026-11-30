@@ -3,10 +3,11 @@ package com.hobbytrack.app.module
 import android.content.Context
 import com.hobbytrack.app.data.AppDb
 import com.hobbytrack.app.data.ModuleRow
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 
 /**
- * Реестр модов (FR-1). Манифесты лежат в assets/modules/*.json.
+ * Реестр модов (FR-1). Манифесты лежат в каталоге assets modules (json-файлы).
  * Новый мод добавляется простым файлом манифеста — код ядра не меняется (FR-1.4).
  */
 object ModuleRegistry {
@@ -19,7 +20,7 @@ object ModuleRegistry {
         val existing = mutableMapOf<String, Boolean>()
         // Читаем текущие состояния: обход Flow первой эмиссии недопустим в suspend без collect,
         // поэтому берём срез из синхронного запроса allOnce.
-        existing.putAll(dao.allOnce().associate { it.id to it.enabled })
+        existing.putAll(dao.observeAll().first().associate { it.id to it.enabled })
         context.assets.list("modules")?.forEach { name ->
             if (!name.endsWith(".json")) return@forEach
             val text = context.assets.open("modules/$name").bufferedReader().use { it.readText() }
