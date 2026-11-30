@@ -38,7 +38,7 @@ object WakeAlarmScheduler {
 
     fun schedule(context: Context, triggerAt: LocalDateTime, targetMinutes: Int, attempt: Int = 0) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val pi = fullScreenPendingIntent(context, triggerAt, targetMinutes, attempt)
+        val pi = alarmPendingIntent(context, targetMinutes, attempt)
         val instantMs = triggerAt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         // FR-3.6: именно setAlarmClock, не setExactAndAllowWhileIdle
         am.setAlarmClock(
@@ -47,16 +47,20 @@ object WakeAlarmScheduler {
         )
     }
 
-    private fun fullScreenPendingIntent(
-        context: Context, triggerAt: LocalDateTime, targetMinutes: Int, attempt: Int
+    /**
+     * PendingIntent на BroadcastReceiver: система сама поднимет AlarmActivity
+     * (полное окно на локскрине) через USE_FULL_SCREEN_INTENT — без notification trampoline.
+     */
+    private fun alarmPendingIntent(
+        context: Context, targetMinutes: Int, attempt: Int
     ): PendingIntent {
-        val intent = Intent(context, AlarmActivity::class.java).apply {
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra(EXTRA_TARGET, targetMinutes)
             putExtra(EXTRA_ATTEMPT, attempt)
         }
-        return PendingIntent.getActivity(
+        return PendingIntent.getBroadcast(
             context,
-            // уникальный requestCode на срабатывание + попытку, чтобы не перезатирать
+            // уникальный requestCode на цель + попытку, чтобы не перезатирать
             targetMinutes * 100 + attempt,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
@@ -66,8 +70,12 @@ object WakeAlarmScheduler {
     /** Отмена всех будильников (выключение тумблера, режим отпуска — FR-3.8/FR-8.2). */
     fun cancelAll(context: Context) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent(context, AlarmActivity::class.java)
-        val pi = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
-        if (pi != null) am.cancel(pi)
+        for (attempt in 0..10) {
+            val intent = Intent(context, AlarmReceiver::class.java)
+            val pi = PendingIntent.getBroadcast(
+                context, attempt, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (pi != null) am.cancel(pi)
+        }
     }
 }

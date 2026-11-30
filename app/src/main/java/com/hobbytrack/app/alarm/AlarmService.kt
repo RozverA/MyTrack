@@ -116,8 +116,8 @@ class AlarmService : LifecycleService() {
     companion object {
         const val ACTION_START = "com.hobbytrack.app.alarm.START"
         const val ACTION_STOP = "com.hobbytrack.app.alarm.STOP"
-        private const val CHANNEL_ID = "wake_alarm"
-        private const val NOTIF_ID = 1001
+        const val CHANNEL_ID = "wake_alarm"
+        const val NOTIF_ID = 1001
 
         /** Тип foreground-сервиса: systemExempted (FR-3.5). */
         private fun SERVICE_TYPE(): Int =

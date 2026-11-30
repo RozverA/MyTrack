@@ -19,15 +19,17 @@ import androidx.room.RoomDatabase
     version = 1,
     exportSchema = true,
 )
+@Suppress("TooManyFunctions")
 abstract class AppDb : RoomDatabase() {
-    abstract fun moduleDao(): ModuleDao
-    abstract fun entryDao(): EntryDao
-    abstract fun taskDao(): TaskDao
-    abstract fun wakeDao(): WakeDao
+    // Дополнительные @Dao-интерфейсы расширяют набор запросов тех же таблиц (ExtraDaos.kt)
+    abstract fun moduleDao(): ModuleDaoAccess
+    abstract fun entryDao(): EntryDaoAccess
+    abstract fun taskDao(): TaskDaoAccess
+    abstract fun wakeDao(): WakeDaoAccess
     abstract fun morningDao(): MorningDao
     abstract fun tokenDao(): TokenDao
-    abstract fun eventDao(): EventDao
-    abstract fun vacationDao(): VacationDao
+    abstract fun eventDao(): EventDaoAccess
+    abstract fun vacationDao(): VacationDaoAccess
     abstract fun settingsDao(): SettingsDao
 
     companion object {
