@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Тема: тёмная, монохром + красный акцент (SPEC раздел 1). Edge-to-edge обязателен (раздел 12). -->
+<resources>
+    <color name="bg">#FF000000</color>
+    <color name="fg">#FFEDEDED</color>
+    <color name="accent">#FFFF3B30</color>
+    <color name="muted">#FF6E6E6E</color>
+
+    <style name="Theme.HobbyTrack" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- На Android 16 opt-out запрещён; указываем явно для совместимости -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">false</item>
+    </style>
+</resources>

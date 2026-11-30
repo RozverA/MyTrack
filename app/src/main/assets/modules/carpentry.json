@@ -1,0 +1,16 @@
+{
+  "id": "carpentry",
+  "title": "Столярка",
+  "type": "queue",
+  "enabled": true,
+  "fields": [
+    { "key": "minutes", "type": "int", "label": "Минуты" },
+    { "key": "note", "type": "text", "label": "Что сделано" }
+  ],
+  "quick_actions": [
+    { "label": "+15 мин", "payload": { "minutes": 15 } }
+  ],
+  "schedule": { "type": "weekdays", "time": "20:00" },
+  "widget": { "show": "next_task" },
+  "sheet": { "tab": "log" }
+}
