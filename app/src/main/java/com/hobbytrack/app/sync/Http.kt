@@ -22,9 +22,13 @@ object Http {
         }
         conn.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
         val code = conn.responseCode
+        if (code !in 200..299) com.hobbytrack.app.util.L.w("http", "POST $url -> $code")
         val body = runCatching { (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.readText() }.getOrNull().orEmpty()
         if (code in 200..299) Result.Ok(body) else Result.Err(code, body)
-    }.getOrElse { Result.Err(-1, it.message ?: "io") }
+    }.getOrElse {
+        com.hobbytrack.app.util.L.w("http", "сетевая ошибка $url: ${it.javaClass.simpleName}: ${it.message}")
+        Result.Err(-1, it.message ?: "io")
+    }
 
     fun get(url: String, bearer: String?): Result = runCatching {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -34,9 +38,13 @@ object Http {
             if (bearer != null) setRequestProperty("Authorization", "Bearer $bearer")
         }
         val code = conn.responseCode
+        if (code !in 200..299) com.hobbytrack.app.util.L.w("http", "GET $url -> $code")
         val body = runCatching { (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.readText() }.getOrNull().orEmpty()
         if (code in 200..299) Result.Ok(body) else Result.Err(code, body)
-    }.getOrElse { Result.Err(-1, it.message ?: "io") }
+    }.getOrElse {
+        com.hobbytrack.app.util.L.w("http", "сетевая ошибка $url: ${it.javaClass.simpleName}: ${it.message}")
+        Result.Err(-1, it.message ?: "io")
+    }
 
     fun postForm(url: String, form: String): Result = runCatching {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -48,7 +56,11 @@ object Http {
         }
         conn.outputStream.use { it.write(form.toByteArray(Charsets.UTF_8)) }
         val code = conn.responseCode
+        if (code !in 200..299) com.hobbytrack.app.util.L.w("http", "POST(form) $url -> $code")
         val body = runCatching { (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.readText() }.getOrNull().orEmpty()
         if (code in 200..299) Result.Ok(body) else Result.Err(code, body)
-    }.getOrElse { Result.Err(-1, it.message ?: "io") }
+    }.getOrElse {
+        com.hobbytrack.app.util.L.w("http", "сетевая ошибка $url: ${it.javaClass.simpleName}: ${it.message}")
+        Result.Err(-1, it.message ?: "io")
+    }
 }

@@ -60,7 +60,8 @@ fun SettingsScreen(app: HobbyTrackApp) {
         morningTokens = app.db.settingsDao().get("morning_tokens_enabled") != "false"
         fsiAllowed = runCatching {
             context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
-        }.getOrDefault(true)
+        }.onFailure { com.hobbytrack.app.util.L.w("settings", "canUseFullScreenIntent недоступен", it) }
+            .getOrDefault(true)
         app.db.vacationDao().latest()?.let { vacationRange = "${it.start} — ${it.end}" }
         syncInfo = app.db.settingsDao().get("sheets_last_sync")?.let { "Последняя выгрузка: $it" } ?: "Синк ещё не выполнялся"
     }
@@ -103,6 +104,7 @@ fun SettingsScreen(app: HobbyTrackApp) {
                     } else {
                         Button(onClick = {
                             runCatching {
+                                com.hobbytrack.app.util.L.i("settings", "открываем настройки полноэкранных уведомлений")
                                 context.startActivity(
                                     Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
                                         .setData(android.net.Uri.parse("package:${context.packageName}"))

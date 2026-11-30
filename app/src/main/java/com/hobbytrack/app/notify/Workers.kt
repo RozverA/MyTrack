@@ -6,23 +6,17 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.hobbytrack.app.HobbyTrackApp
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Лог ошибок синка и будильников в файл, доступный из настроек (NFR, раздел 12).
  */
 object ErrorLog {
 
-    private val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
-
     fun file(context: Context): File = File(context.filesDir, "errors.log")
 
+    /** Пишет ошибку через централизованный L (logcat + файл с трейсом). */
     fun append(context: Context, tag: String, t: Throwable) {
-        runCatching {
-            file(context).appendText("${fmt.format(Date())} [$tag] ${t.javaClass.simpleName}: ${t.message}\n")
-        }
+        com.hobbytrack.app.util.L.e(tag, t)
     }
 
     fun read(context: Context, maxLines: Int = 200): String = runCatching {

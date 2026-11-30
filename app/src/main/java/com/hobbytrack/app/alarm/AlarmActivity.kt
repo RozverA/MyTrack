@@ -128,7 +128,8 @@ class AlarmActivity : ComponentActivity() {
         log(app, "not_up", attempt)
         val repeatMin = runCatching {
             kotlinx.coroutines.runBlocking { app.db.settingsDao().get("alarm_repeat_minutes")?.toIntOrNull() } ?: 5
-        }.getOrDefault(5)
+        }.onFailure { com.hobbytrack.app.util.L.w("alarm", "не удалось прочитать alarm_repeat_minutes", it) }
+            .getOrDefault(5)
         WakeAlarmScheduler.schedule(
             app,
             java.time.LocalDateTime.now().plusMinutes(repeatMin.toLong()),
