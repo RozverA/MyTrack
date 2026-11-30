@@ -42,10 +42,8 @@ fun TodayScreen(app: HobbyTrackApp) {
     var refresh by remember { mutableStateOf(0) }
 
     androidx.compose.runtime.LaunchedEffect(refresh) {
-        decision = app.db.let {
-            val repo = com.hobbytrack.app.data.Repository(it)
-            com.hobbytrack.app.planner.HobbyPlanner.plan(repo, modules.filter { m -> m.enabled })
-        }
+        // FR-5.1: план на сегодня через планировщик
+        decision = com.hobbytrack.app.planner.PlannerOps.plan(app.db)
     }
 
     LazyColumn(
@@ -70,18 +68,16 @@ fun TodayScreen(app: HobbyTrackApp) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 // Ручная замена повышает вес мода при 3 подряд (FR-5.2)
                                 OutlinedButton(onClick = {
-                                    val a = application as HobbyTrackApp
-                                    a.scope.launch {
-                                        com.hobbytrack.app.planner.HobbyPlanner.recordManualOverride(a.db, d.moduleId)
+                                    app.scope.launch {
+                                        com.hobbytrack.app.planner.PlannerOps.recordManualOverride(app.db, d.moduleId)
                                         refresh++
                                     }
                                 }) { Text("Заменить") }
                                 if (!d.restDay) {
                                     TextButton(onClick = {
-                                        val a = application as HobbyTrackApp
-                                        a.scope.launch {
-                                            a.repo.addEntry(d.moduleId, """{"minutes":15,"note":"сегодня"}""")
-                                            com.hobbytrack.app.widget.WidgetRefresh.all(a)
+                                        app.scope.launch {
+                                            app.repo.addEntry(d.moduleId, """{"minutes":15,"note":"сегодня"}""")
+                                            com.hobbytrack.app.widget.WidgetRefresh.all(app)
                                             refresh++
                                         }
                                     }) { Text(stringResource(R.string.entry_add)) }

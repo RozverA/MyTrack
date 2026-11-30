@@ -3,6 +3,7 @@ package com.hobbytrack.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +37,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // NFR-12: edge-to-edge на Android 16 обязателен, отказ невозможен
+        enableEdgeToEdge()
         val app = application as HobbyTrackApp
         val start = if (intent.getStringExtra("open") == "morning") "morning" else "today"
         setContent {

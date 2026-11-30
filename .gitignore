@@ -1,21 +1,14 @@
-# Сборка
-*.iml
 .gradle/
-build/
 local.properties
 .idea/
-.DS_Store
-captures/
-.externalNativeBuild/
-.cxx/
-
-# Секреты — вне git (см. QWEN.md)
-keystore.properties
-*.jks
-*.keystore
-service-account*.json
-secrets.properties
-app/secrets.json
-
-# Экспортированные схемы Room — оставляем в git, но логи сборки нет
+*.iml
+.vscode/
+build/
+app/build/
+*.apk
+*.aab
+*.dex
 *.log
+*.tmp
+.DS_Store
+Thumbs.db

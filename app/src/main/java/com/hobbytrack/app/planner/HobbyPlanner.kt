@@ -83,6 +83,7 @@ class HobbyPlanner(private val db: AppDb) {
     companion object {
         const val REST_SERIES_DAYS = 4 // серия для выходного (Приложение А)
     }
+}
 
 /** Решение планировщика для UI (экран «Сегодня»). */
 data class PlannerDecision(
