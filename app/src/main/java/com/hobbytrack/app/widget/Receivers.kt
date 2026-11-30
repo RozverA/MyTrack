@@ -34,13 +34,19 @@ object GlanceAppWidgetManagerCompat {
     fun allIds(context: Context, receiver: Class<out GlanceAppWidgetReceiver>): List<GlanceId> {
         val awm = android.appwidget.AppWidgetManager.getInstance(context)
         val component = android.content.ComponentName(context, receiver)
-        // Фабрика GlanceId(appWidgetId) — public в glance-appwidget
-        val create = GlanceId::class.java.declaredMethods.first { it.name == "create" }
-        return awm.getAppWidgetIds(component).map { id -> create.invoke(null, id.toString()) as GlanceId }
+        // В glance 1.1 формат строки GlanceId: "glance-id-<appWidgetId>" (проверено по исходникам AndroidX)
+        return awm.getAppWidgetIds(component).map { id -> GlanceIdString(id.toString()) }
     }
 }
 
 /** GlanceId -> appWidgetId (внутренний формат glance-1.1: "glance-id-N"). */
 object GlanceIdCompat {
     fun toInt(id: GlanceId): Int = id.toString().filter { it.isDigit() }.toIntOrNull() ?: 0
+}
+
+/** Прозрачная реализация GlanceId с каноническим строковым представлением glance 1.1. */
+private class GlanceIdString(val raw: String) : GlanceId {
+    override fun toString(): String = "glance-id-$raw"
+    override fun equals(other: Any?): Boolean = other is GlanceIdString && other.raw == raw
+    override fun hashCode(): Int = raw.hashCode()
 }

@@ -82,7 +82,7 @@ fun MorningScreen(app: HobbyTrackApp) {
         )
         percent = p
         // Поддержка утром: ветка по контексту (FR-4.5)
-        val recent = app.db.morningDao().countedRecent(3).map { it.percent }
+        val recent = app.db.morningDao().countedRecent(3).map { r -> r.percent }
         val yesterdayVacation = app.repo.onVacation(LocalDate.now().minusDays(1).toString())
         val branch = SupportBranch.pick(yesterdayVacation, LocalDate.now().dayOfWeek, recent)
         supportBranch = branch
@@ -111,7 +111,7 @@ fun MorningScreen(app: HobbyTrackApp) {
             item { Text("Отпуск — ритуал выключен.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         if (isWeekend) {
-            item { Text("Выходной: доступен вручную, в статистику не идёт.", color = MaterialTheme.colorScheme.error) }
+            item { Text("Выходной: доступен вручную, в статистику не идёт.", color = MaterialTheme.colorScheme.tertiary) }
         }
         item {
             Card(Modifier.fillMaxWidth()) {
@@ -134,14 +134,15 @@ fun MorningScreen(app: HobbyTrackApp) {
                     steps = if (on) steps + key else steps - key
                     recompute(app, scope, today, steps, exerciseLevel, wakeActual, tokensEnabled, isWeekend) { saved = true }
                 },
-                extra = if (key != "exercise") null else @Composable {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(exerciseLevel == 0, { exerciseLevel = 0; recompute(app, scope, today, steps, 0, wakeActual, tokensEnabled, isWeekend) { saved = true } }, label = { Text(stringResource(R.string.morning_exercise_none)) })
-                        FilterChip(exerciseLevel == 1, { exerciseLevel = 1; recompute(app, scope, today, steps, 1, wakeActual, tokensEnabled, isWeekend) { saved = true } }, label = { Text(stringResource(R.string.morning_exercise_light)) })
-                        FilterChip(exerciseLevel == 2, { exerciseLevel = 2; recompute(app, scope, today, steps, 2, wakeActual, tokensEnabled, isWeekend) { saved = true } }, label = { Text(stringResource(R.string.morning_exercise_strength)) })
-                    }
-                },
+                extra = null,
             )
+            if (key == "exercise") {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = exerciseLevel == 0, onClick = { exerciseLevel = 0; recompute(app, scope, today, steps, 0, wakeActual, tokensEnabled, isWeekend) { saved = true } }, label = { Text(stringResource(R.string.morning_exercise_none)) })
+                    FilterChip(selected = exerciseLevel == 1, onClick = { exerciseLevel = 1; recompute(app, scope, today, steps, 1, wakeActual, tokensEnabled, isWeekend) { saved = true } }, label = { Text(stringResource(R.string.morning_exercise_light)) })
+                    FilterChip(selected = exerciseLevel == 2, onClick = { exerciseLevel = 2; recompute(app, scope, today, steps, 2, wakeActual, tokensEnabled, isWeekend) { saved = true } }, label = { Text(stringResource(R.string.morning_exercise_strength)) })
+                }
+            }
         }
         if (!onVacation) item { Text("Бонусы сверх 100%:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
         if (!onVacation) items(MorningRitual.BONUS_STEPS.map { it.key }) { key ->

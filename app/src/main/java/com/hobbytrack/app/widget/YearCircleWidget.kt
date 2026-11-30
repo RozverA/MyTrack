@@ -11,7 +11,7 @@ import androidx.glance.ImageProvider
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.Box
-import androidx.glance.layout.Modifier
+import androidx.glance.GlanceModifier
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.text.Text
 import androidx.glance.unit.ColorProvider
@@ -43,18 +43,18 @@ class YearCircleWidget : GlanceAppWidget() {
 
         provideContent {
             if (bitmap != null) {
-                Box(modifier = androidx.glance.layout.Modifier.fillMaxSize()) {
+                Box(modifier = GlanceModifier.fillMaxSize()) {
                     Image(
                         provider = ImageProvider(bitmap),
                         contentDescription = "Круг года",
-                        modifier = androidx.glance.layout.Modifier.fillMaxSize(),
+                        modifier = GlanceModifier.fillMaxSize(),
                     )
                 }
             } else {
                 // Запасной текстовый layout без картинок (FR-6.3)
                 Text(
                     text = fallbackLabel(),
-                    color = ColorProvider(Color.WHITE),
+                    style = androidx.glance.text.TextStyle(color = ColorProvider(Color.WHITE)),
                 )
             }
         }
