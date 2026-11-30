@@ -28,7 +28,8 @@ object SyncScheduler {
                     )
                     .build(),
             )
-        }
+            com.hobbytrack.app.util.L.d("sync", "разовый синк поставлен в очередь")
+        }.onFailure { com.hobbytrack.app.util.L.w("sync", "scheduleNow: не удалось поставить синк", it) }
     }
 
     /** Периодический фоновый синк; backoff на ошибку — экспоненциальный (FR-9.1). */
@@ -50,6 +51,7 @@ object SyncScheduler {
                 androidx.work.PeriodicWorkRequestBuilder<SheetsSyncWorker>(6, TimeUnit.HOURS).build(),
             )
             WorkManager.getInstance(context).enqueue(req)
-        }
+            com.hobbytrack.app.util.L.d("sync", "периодический синк (6 ч) обеспечен")
+        }.onFailure { com.hobbytrack.app.util.L.w("sync", "ensurePeriodic: ошибка постановки синка", it) }
     }
 }

@@ -24,6 +24,12 @@ class HobbyTrackApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Логирование: файл errors.log + перехват падений (NFR, раздел 12 SPEC)
+        com.hobbytrack.app.util.L.init(this)
+        com.hobbytrack.app.util.L.installCrashHandler()
+        com.hobbytrack.app.util.L.i("app", "приложение запущено, версия ${runCatching {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        }.getOrDefault("?")}")
         scope.launch {
             // Реестр модов из манифестов в assets (FR-1.4)
             ModuleRegistry.syncFromAssets(this@HobbyTrackApp, db)

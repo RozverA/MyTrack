@@ -38,7 +38,9 @@ class PrepareWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val db = AppDb.get(context)
         val today = LocalDate.now()
-        val rows: List<Row> = runCatching { load(db, today) }.getOrDefault(emptyList())
+        val rows: List<Row> = runCatching { load(db, today) }
+            .onFailure { com.hobbytrack.app.util.L.w("widget", "загрузка данных виджета не удалась", it) }
+            .getOrDefault(emptyList())
 
         provideContent {
             Column(

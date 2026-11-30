@@ -15,7 +15,7 @@ class SheetsSyncWorker(context: Context, params: WorkerParameters) :
             SheetsSync.uploadNow(app)
             Result.success()
         }.getOrElse {
-            com.hobbytrack.app.notify.ErrorLog.append(applicationContext, "sheets-sync", it)
+            com.hobbytrack.app.util.L.w("sheets-sync", "выгрузка не удалась, WorkManager повторит по backoff (attempt ${runAttemptCount + 1})", it)
             Result.retry()
         }
     }

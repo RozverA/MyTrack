@@ -22,7 +22,10 @@ object WidgetRefresh {
     fun refresh(context: Context, widget: GlanceAppWidget, receiver: Class<out GlanceAppWidgetReceiver>) {
         CoroutineScope(Dispatchers.IO).launch {
             val ids = GlanceAppWidgetManagerCompat.allIds(context, receiver)
-            ids.forEach { id -> runCatching { widget.update(context, id) } }
+            ids.forEach { id ->
+                runCatching { widget.update(context, id) }
+                    .onFailure { com.hobbytrack.app.util.L.w("widget", "обновление виджета id=$id не удалось", it) }
+            }
         }
     }
 }

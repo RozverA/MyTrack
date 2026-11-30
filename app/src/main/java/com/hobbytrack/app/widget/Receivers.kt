@@ -19,6 +19,7 @@ class YearCircleWidgetReceiver : GlanceAppWidgetReceiver() {
             val w = YearCircleWidget()
             GlanceAppWidgetManagerCompat.allIds(context, YearCircleWidgetReceiver::class.java).forEach { id ->
                 runCatching { w.update(context, id) }
+                    .onFailure { com.hobbytrack.app.util.L.w("widget", "обновление виджета id=$id не удалось", it) }
             }
         }
     }

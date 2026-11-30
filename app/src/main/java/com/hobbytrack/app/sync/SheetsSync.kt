@@ -33,7 +33,8 @@ object SheetsSync {
             return
         }
         val pending = app.db.entryDao().pendingSync()
-        if (pending.isEmpty()) return
+        if (pending.isEmpty()) { com.hobbytrack.app.util.L.d("sheets", "нечего выгружать, пропуск"); return }
+        com.hobbytrack.app.util.L.i("sheets", "выгружаем ${pending.size} записей")
         val token = TokenStore.accessToken(ctx, cfg) ?: run {
             markBroken(app, "не удалось получить access_token")
             return
@@ -53,13 +54,15 @@ object SheetsSync {
         val url = "https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}/values/${cfg.tab}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS"
         val result = Http.postJson(url, body, token)
         if (result is Http.Result.Ok) {
+            com.hobbytrack.app.util.L.i("sheets", "выгрузка успешна: ${pending.size} записей")
             // Помечаем отправленные entry_id в settings (synced:<entry_id>) — без дублей при повторе
             for (e in pending) app.repo.putSetting("synced:${e.entryId}", "1")
             app.repo.putSetting("sheets_last_sync", dateFmt.format(Date()))
             app.db.settingsDao().put(com.hobbytrack.app.data.SettingRow("sync_broken", ""))
             StateSync.resetBackoff()
         } else if (result is Http.Result.Err) {
-            ErrorLog.append(ctx, "sheets", RuntimeException("http ${result.code}"))
+            // в файл и logcat — с полным стеком; короткая причина — в плашку «синк сломан»
+            com.hobbytrack.app.util.L.e("sheets", RuntimeException("http ${result.code}: ${result.body.take(300)}"))
             markBroken(app, "http ${result.code}")
         }
     }
@@ -79,7 +82,8 @@ object SheetsSync {
                 val sheetId = ctx.assets.open("config/sheet_id.txt").bufferedReader().readText().trim()
                 val tab = "log"
                 Config(sa.absolutePath, sheetId, tab)
-            }.getOrNull()
+            }.onFailure { com.hobbytrack.app.util.L.w("sheets", "не удалось прочитать конфиг синка (sheet_id)", it) }
+                .getOrNull()
         }
     }
 

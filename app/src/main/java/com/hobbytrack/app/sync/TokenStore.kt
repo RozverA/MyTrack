@@ -48,9 +48,14 @@ object TokenStore {
         if (r is Http.Result.Ok) {
             val t = Json.decodeFromString(TokenResp.serializer(), r.body)
             cache = Cached(t.access_token, System.currentTimeMillis() + t.expires_in * 1000)
+            com.hobbytrack.app.util.L.d("sheets-auth", "access-токен получен")
             t.access_token
-        } else null
-    }.getOrNull()
+        } else {
+            com.hobbytrack.app.util.L.w("sheets-auth", "Google вернул ошибку обмена JWT на токен: $r")
+            null
+        }
+    }.onFailure { com.hobbytrack.app.util.L.e("sheets-auth", "сбой авторизации сервисного аккаунта", it) }
+        .getOrNull()
 
     private const val TOKEN_URL_ = "https://oauth2.googleapis.com/token"
     private const val SCOPE_URL = "https://www.googleapis.com/auth/spreadsheets"

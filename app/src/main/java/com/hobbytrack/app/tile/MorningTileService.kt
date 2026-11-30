@@ -50,13 +50,15 @@ class MorningTileService : TileService() {
                     Regex(""":\s*true""").findAll(json).count()
                 } ?: 0
                 }
-            }.getOrDefault(0)
+            }.onFailure { com.hobbytrack.app.util.L.w("tile", "не удалось посчитать шаги ритуала", it) }
+                .getOrDefault(0)
             val weekend = LocalDate.now().dayOfWeek == DayOfWeek.SATURDAY ||
                 LocalDate.now().dayOfWeek == DayOfWeek.SUNDAY
             tile.label = if (weekend) "Утро $done/12" else "Утро $done/10"
             com.hobbytrack.app.widget.WidgetRefresh.all(this)
             // Синк запускаем и из плитки: фоновый синк — не гарантия (FR-9.3)
             runCatching { com.hobbytrack.app.sync.SyncScheduler.scheduleNow(applicationContext) }
+                .onFailure { com.hobbytrack.app.util.L.w("tile", "не удалось поставить синк в очередь", it) }
         }
     }
 }

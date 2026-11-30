@@ -39,7 +39,9 @@ class YearCircleWidget : GlanceAppWidget() {
         val density = context.resources.displayMetrics.density
         val w = (dpW * density).toInt().coerceIn(64, MAX_SIDE_PX)
         val h = (dpH * density).toInt().coerceIn(64, MAX_SIDE_PX)
-        val bitmap = runCatching { drawYearCircle(w, h) }.getOrNull()
+        val bitmap = runCatching { drawYearCircle(w, h) }
+            .onFailure { com.hobbytrack.app.util.L.w("widget", "отрисовка годового круга не удалась ($w x $h)", it) }
+            .getOrNull()
 
         provideContent {
             if (bitmap != null) {
