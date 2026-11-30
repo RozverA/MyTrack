@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HobbyTrack</string>
+
+    <!-- Навигация -->
+    <string name="nav_today">Сегодня</string>
+    <string name="nav_morning">Утро</string>
+    <string name="nav_modules">Моды</string>
+    <string name="nav_tokens">Токены</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Плитка (FR-4.4) -->
+    <string name="tile_morning_label">Утро</string>
+    <string name="tile_morning_state">Утро %1$d/%2$d</string>
+
+    <!-- Будильник (FR-3) -->
+    <string name="alarm_title">Подъём</string>
+    <string name="alarm_btn_not_up">НЕ ВСТАЛ</string>
+    <string name="alarm_btn_snooze">ПЕРЕНЕСТИ +10 МИН</string>
+    <string name="alarm_btn_stood">встал</string>
+    <string name="alarm_channel_name">Будильник подъёма</string>
+    <string name="alarm_hobby_channel_name">Напоминания о хобби</string>
+    <string name="alarm_tasks_channel_name">Задачи</string>
+
+    <!-- Утренний ритуал (FR-4) -->
+    <string name="morning_title">Утренний ритуал</string>
+    <string name="morning_percent">Итог: %1$.1f%%</string>
+    <string name="morning_weights_broken">Внимание: сумма базовых весов не равна 100%</string>
+    <string name="morning_step_wake">Встал</string>
+    <string name="morning_step_weigh">Взвесился</string>
+    <string name="morning_step_exercise">Физнагрузка</string>
+    <string name="morning_step_breakfast">Завтрак</string>
+    <string name="morning_step_food">Сбор еды на работу</string>
+    <string name="morning_step_vitamins">Витамины</string>
+    <string name="morning_step_teeth">Зубы</string>
+    <string name="morning_step_face">Лицо</string>
+    <string name="morning_step_nose">Нос (мазь)</string>
+    <string name="morning_step_plans">Планы на день</string>
+    <string name="morning_step_useful">Полезное дело</string>
+    <string name="morning_step_reading">Чтение перед выездом</string>
+    <string name="morning_exercise_none">нет</string>
+    <string name="morning_exercise_light">зарядка</string>
+    <string name="morning_exercise_strength">силовая</string>
+
+    <!-- Поддержка утром (FR-4.5) -->
+    <string-array name="support_normal">
+        <item>Тяжёлое утро — это нормально, начни с воды.</item>
+        <item>Не обязательно всё сразу — сделай один шаг.</item>
+        <item>Вчера получилось, сегодня тоже выйдет.</item>
+        <item>Просто начни с зубов, остальное подтянется.</item>
+    </string-array>
+    <string-array name="support_hard_series">
+        <item>Серия тяжёлых утренников бывает у всех. Сегодня — новый день.</item>
+        <item>Не гонись за ста процентами. Три шага — уже движение.</item>
+        <item>Если встал — уже хорошо. Дальше по одному шагу.</item>
+    </string-array>
+    <string-array name="support_good_series">
+        <item>Ритм пойман. Держим темп, без героизма.</item>
+        <item>Хорошая серия — просто повтори вчерашнее.</item>
+    </string-array>
+    <string-array name="support_after_vacation">
+        <item>Первый день после отпуска всегда шероховатый. Это ок.</item>
+        <item>Входим плавно: подъём, вода, зубы. Остальное завтра.</item>
+    </string-array>
+    <string-array name="support_monday">
+        <item>Понедельник — просто ещё одно утро. Начни медленно.</item>
+        <item>Неделя длинная, сегодня хватит минимума.</item>
+    </string-array>
+
+    <!-- Моды (FR-1) -->
+    <string name="modules_title">Моды</string>
+    <string name="module_queue_empty">Очередь пуста</string>
+    <string name="module_enabled_on">Мод включён</string>
+    <string name="module_enabled_off">Мод выключен, данные сохранены</string>
+    <string name="entry_add">Записать занятие</string>
+    <string name="task_add">Новая задача</string>
+    <string name="history_title">История</string>
+
+    <!-- Жизненный цикл задач (FR-2) -->
+    <string name="task_status_in_progress">В РАБОТЕ</string>
+    <string name="task_status_overdue">просрочено %1$d дн.</string>
+    <string name="task_question">Выполнено ли было?</string>
+    <string name="task_answer_partial">Выполнено частично</string>
+    <string name="task_answer_done">Выполнено окончательно</string>
+    <string name="task_answer_not">Не сделано</string>
+    <string name="task_attempts_count">Подходов: %1$d</string>
+
+    <!-- Напоминания о хобби (FR-5) -->
+    <string name="hobby_notify_done">Сделано</string>
+    <string name="hobby_notify_skip">Пропустить</string>
+    <string name="hobby_notify_task_done">Задача выполнена</string>
+    <string name="hobby_rest_day">Сегодня отдохни, ты хорошо поработал</string>
+    <string name="hobby_rest_decline">Отклонить</string>
+
+    <!-- Токены (FR-7) -->
+    <string name="tokens_title">Токены развлечений</string>
+    <string name="token_category_cafe">Кафе/рестораны</string>
+    <string name="token_category_bar">Бар</string>
+    <string name="token_category_delivery">Доставка</string>
+    <string name="token_category_hookah">Кальян</string>
+    <string name="token_category_sweets">Сладости</string>
+    <string name="token_category_market">Маркетплейсы</string>
+    <string name="token_pool_common">Общий пул</string>
+    <string name="token_available">доступно %1$d / из них сгорит %2$d-го</string>
+    <string name="token_spent_btn">Потратил</string>
+    <string name="token_fraction">накоплено %1$.1f из 1.0</string>
+    <string name="token_expire_warning">сгорает %1$d токена (%2$s) — успей</string>
+
+    <!-- Отпуск (FR-8) -->
+    <string name="vacation_title">Отпуск</string>
+    <string name="vacation_active">Отпуск: %1$s — %2$s, всё глушится, +1 токен в день</string>
+
+    <!-- Синхронизация (FR-9) -->
+    <string name="sync_title">Синхронизация</string>
+    <string name="sync_now">Выгрузить сейчас</string>
+    <string name="sync_last">Последняя выгрузка: %1$s</string>
+    <string name="sync_pending">Неотправленных: %1$d</string>
+    <string name="sync_broken">Синк сломан, переавторизуйся</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_alarm_target">Целевое время подъёма</string>
+    <string name="settings_alarm_weekend">Будильник в выходные</string>
+    <string name="settings_fsi_ok">Полноэкранные уведомления: разрешены</string>
+    <string name="settings_fsi_denied">Полноэкранные уведомления отозваны — открыть настройку</string>
+    <string name="settings_tokens_for_morning">Начислять токены за утренний ритуал</string>
+    <string name="settings_log">Журнал ошибок синка и будильников</string>
+</resources>

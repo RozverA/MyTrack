@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HobbyTrack: будильник подъёма, утренний ритуал, моды хобби, виджеты, токены. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- FR-3: точные будильники и напоминания -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- FR-3.1: полноэкранное окно будильника на локскрине -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- FR-3.5: foreground service типа systemExempted -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <!-- FR-3.4: вибрация в беззвучном режиме -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- FR-3.6: восстановление расписаний после перезагрузки -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- FR-9.2: события Google Calendar для виджета «Подготовка» -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- FR-9: синк Sheets/Calendar -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Уведомление о срабатывании будильника при разблокированном экране -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <application
+        android:name=".HobbyTrackApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.HobbyTrack">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- FR-3.2: полноэкранное окно будильника (showWhenLocked + turnScreenOn) -->
+        <activity
+            android:name=".alarm.AlarmActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:screenOrientation="portrait"
+            android:showOnLockScreen="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <!-- FR-3.5: сервис будильника, тип systemExempted -->
+        <service
+            android:name=".alarm.AlarmService"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted" />
+
+        <!-- FR-4.4: плитка в шторке «Утро N/10» -->
+        <service
+            android:name=".tile.MorningTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_morning"
+            android:label="@string/tile_morning_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- FR-3.6: восстановление после BOOT_COMPLETED -->
+        <receiver
+            android:name=".alarm.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- FR-3: приём сработавшего будильника -->
+        <receiver
+            android:name=".alarm.AlarmReceiver"
+            android:exported="false" />
+
+        <!-- FR-5: кнопки уведомлений пишут прямо в БД из ресивера (без Activity) -->
+        <receiver
+            android:name=".notify.HobbyActionReceiver"
+            android:exported="false" />
+
+        <!-- FR-2: контроль жизненного цикла задач (8ч/24ч) -->
+        <receiver
+            android:name=".notify.TaskLifecycleReceiver"
+            android:exported="false" />
+
+        <!-- FR-6.1: виджет «Круг года», минимум 2×2 -->
+        <receiver
+            android:name=".widget.YearCircleWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_year_circle_info" />
+        </receiver>
+
+        <!-- FR-6.2: виджет «Подготовка», минимум 3×2 -->
+        <receiver
+            android:name=".widget.PrepareWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_prepare_info" />
+        </receiver>
+    </application>
+</manifest>

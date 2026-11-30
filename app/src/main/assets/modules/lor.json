@@ -1,0 +1,17 @@
+{
+  "id": "lor",
+  "title": "Lor",
+  "type": "sections+queue",
+  "enabled": true,
+  "sections": ["info", "prototypes"],
+  "fields": [
+    { "key": "minutes", "type": "int", "label": "Минуты" },
+    { "key": "note", "type": "text", "label": "Что сделано" }
+  ],
+  "quick_actions": [
+    { "label": "+15 мин", "payload": { "minutes": 15 } }
+  ],
+  "schedule": { "type": "weekdays", "time": "21:00" },
+  "widget": { "show": "next_task" },
+  "sheet": { "tab": "log" }
+}
