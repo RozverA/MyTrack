@@ -8,6 +8,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 
 /**
  * Постановка будильника подъёма (FR-3.6, FR-3.8).
@@ -79,18 +80,32 @@ object WakeAlarmScheduler {
         }
     }
 
-    /** Переставить будильник с учётом текущих настроек (выходные, отпуск — FR-8.2). */
+    /**
+     * Переставить будильник с учётом текущих настроек (выходные, отпуск — FR-8.2).
+     * Вызывается из UI: БД читаем фоном (scope приложения) — runBlocking на main-потоке
+     * при включённом StrictMode роняет процесс (NetworkOnMainThread/磁盘). Логи — в CrashLog.
+     */
     fun rescheduleAll(context: Context) {
+        val app = context.applicationContext as? com.hobbytrack.app.HobbyTrackApp
+            ?: com.hobbytrack.app.HobbyTrackApp.instance
         val db = com.hobbytrack.app.data.AppDb.get(context)
-        kotlinx.coroutines.runBlocking {
-            val targetMin = db.settingsDao().get("alarm_target_minutes")?.toIntOrNull() ?: (6 * 60 + 40)
-            val weekends = db.settingsDao().get("alarm_weekend") == "true"
-            if (com.hobbytrack.app.data.Repository(db).onVacation()) {
-                cancelAll(context) // FR-8.2: в отпуске будильник заглушён
-                return@runBlocking
+        val launch = { block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit ->
+            if (app != null) app.scope.launch(block = block)
+            else kotlinx.coroutines.GlobalScope.launch(block = block) // без scope не падаем
+        }
+        launch {
+            try {
+                val targetMin = db.settingsDao().get("alarm_target_minutes")?.toIntOrNull() ?: (6 * 60 + 40)
+                val weekends = db.settingsDao().get("alarm_weekend") == "true"
+                if (com.hobbytrack.app.data.Repository(db).onVacation()) {
+                    cancelAll(context) // FR-8.2: в отпуске будильник заглушён
+                    return@launch
+                }
+                val next = nextTrigger(LocalTime.ofSecondOfDay(targetMin.toLong() * 60), weekends)
+                schedule(context, next, targetMin, 0)
+            } catch (e: Throwable) {
+                com.hobbytrack.app.CrashLog.fatal("rescheduleAll", e)
             }
-            val next = nextTrigger(LocalTime.ofSecondOfDay(targetMin.toLong() * 60), weekends)
-            schedule(context, next, targetMin, 0)
         }
     }
 }

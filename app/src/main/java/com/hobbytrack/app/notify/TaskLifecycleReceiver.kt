@@ -15,7 +15,8 @@ import kotlinx.coroutines.launch
 class TaskLifecycleReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        val app = context.applicationContext as HobbyTrackApp
+        // Безопасный каст: не должен ронять процесс при гонке инициализации
+        val app = context.applicationContext as? HobbyTrackApp ?: return
         val action = intent.getStringExtra(Notify.EXTRA_ACTION) ?: return
         val taskId = intent.getLongExtra(Notify.EXTRA_TASK, -1L)
         val pending = goAsync()

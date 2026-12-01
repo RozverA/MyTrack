@@ -22,6 +22,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.hobbytrack.app.CrashLog
 import com.hobbytrack.app.ui.ModulesScreen
 import com.hobbytrack.app.ui.MorningScreen
 import com.hobbytrack.app.ui.SettingsScreen
@@ -36,12 +37,18 @@ import com.hobbytrack.app.ui.theme.HobbyTheme
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Диагностика падения (этап «краш после установки»): каждая фаза старта в crash.log,
+        // исключение из любой фазы пишем с полным stacktrace и даём процессу упасть как раньше.
+        CrashLog.mark("activity: super.onCreate")
         super.onCreate(savedInstanceState)
-        // NFR-12: edge-to-edge на Android 16 обязателен, отказ невозможен
-        enableEdgeToEdge()
-        val app = application as HobbyTrackApp
-        val start = if (intent.getStringExtra("open") == "morning") "morning" else "today"
-        setContent {
+        try {
+            // NFR-12: edge-to-edge на Android 16 обязателен, отказ невозможен
+            CrashLog.mark("activity: enableEdgeToEdge")
+            enableEdgeToEdge()
+            val app = application as HobbyTrackApp
+            val start = if (intent.getStringExtra("open") == "morning") "morning" else "today"
+            CrashLog.mark("activity: setContent start=$start")
+            setContent {
             HobbyTheme {
                 val nav = rememberNavController()
                 Scaffold(
@@ -78,6 +85,11 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+            CrashLog.mark("activity: setContent ок")
+        } catch (e: Throwable) {
+            CrashLog.fatal("MainActivity.onCreate", e)
+            throw e // поведение как раньше: процесс падает, но stacktrace уже в crash.log
         }
     }
 }

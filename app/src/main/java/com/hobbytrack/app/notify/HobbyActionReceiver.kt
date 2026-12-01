@@ -19,7 +19,8 @@ import java.util.concurrent.TimeUnit
 class HobbyActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        val app = context.applicationContext as HobbyTrackApp
+        // Безопасный каст: не должен ронять процесс при гонке инициализации
+        val app = context.applicationContext as? HobbyTrackApp ?: return
         val moduleId = intent.getStringExtra(Notify.EXTRA_MODULE) ?: return
         val taskId = intent.getLongExtra(Notify.EXTRA_TASK, -1L)
         val action = intent.getStringExtra(Notify.EXTRA_ACTION) ?: return
