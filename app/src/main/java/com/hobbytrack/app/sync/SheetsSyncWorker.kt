@@ -10,7 +10,8 @@ class SheetsSyncWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val app = applicationContext as HobbyTrackApp
+        // Безопасный каст: не должен ронять процесс при гонке инициализации
+        val app = applicationContext as? HobbyTrackApp ?: return Result.retry()  // не роняем процесс воркера
         return runCatching {
             SheetsSync.uploadNow(app)
             Result.success()

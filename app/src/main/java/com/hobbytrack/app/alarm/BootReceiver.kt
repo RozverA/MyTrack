@@ -14,7 +14,8 @@ import java.time.LocalTime
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        val app = context.applicationContext as HobbyTrackApp
+        // Безопасный каст: не должен ронять процесс при гонке инициализации
+        val app = context.applicationContext as? HobbyTrackApp ?: return
         app.scope.launch {
             val settings = app.db.settingsDao()
             val alarmOn = settings.get("alarm_enabled")?.toBooleanStrictOrNull() ?: true

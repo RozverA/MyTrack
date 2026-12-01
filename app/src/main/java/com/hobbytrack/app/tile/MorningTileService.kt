@@ -9,7 +9,7 @@ import com.hobbytrack.app.R
 import java.time.DayOfWeek
 import androidx.work.WorkManager
 import java.time.LocalDate
-import kotlin.concurrent.thread
+import kotlinx.coroutines.launch
 
 /**
  * Плитка в шторке «Утро N/10» (FR-4.4).
@@ -37,24 +37,26 @@ class MorningTileService : TileService() {
 
     override fun onStartListening() {
         val tile = qsTile ?: return
-        val db = (application as com.hobbytrack.app.HobbyTrackApp).db
+        // Безопасный каст: не роняем процесс плитки при гонке инициализации
+        val app = application as? com.hobbytrack.app.HobbyTrackApp ?: return
+        val db = app.db
         val today = LocalDate.now().toString()
         tile.state = Tile.STATE_ACTIVE
         tile.label = getString(R.string.tile_morning_label)
-        // В выходные и отпуске плитка просто доступна вручную (FR-4.4), не подсвечивается как долг
-        thread {
+        // В выходные и отпуске плитка просто доступна вручную (FR-4.4), не подсвечивается как долг.
+        // Room читаем в scope приложения — НЕ runBlocking из main-потока (StrictMode/ANR).
+        app.scope.launch {
             val done = runCatching {
-                kotlinx.coroutines.runBlocking {
                 db.morningDao().byDate(today)?.stepsJson?.let { json ->
                     // считаем отмеченные шаги по числу true в JSON шагов ритуала
                     Regex(""":\s*true""").findAll(json).count()
                 } ?: 0
-                }
             }.getOrDefault(0)
             val weekend = LocalDate.now().dayOfWeek == DayOfWeek.SATURDAY ||
                 LocalDate.now().dayOfWeek == DayOfWeek.SUNDAY
             tile.label = if (weekend) "Утро $done/12" else "Утро $done/10"
-            com.hobbytrack.app.widget.WidgetRefresh.all(this)
+            runCatching { tile.updateTile() }
+            com.hobbytrack.app.widget.WidgetRefresh.all(this@MorningTileService)
             // Синк запускаем и из плитки: фоновый синк — не гарантия (FR-9.3)
             runCatching { com.hobbytrack.app.sync.SyncScheduler.scheduleNow(applicationContext) }
         }

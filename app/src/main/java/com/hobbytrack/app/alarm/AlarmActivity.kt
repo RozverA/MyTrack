@@ -59,7 +59,8 @@ class AlarmActivity : ComponentActivity() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
 
-        val app = application as HobbyTrackApp
+        // Безопасный каст: не должен ронять процесс при гонке инициализации
+        val app = application as? HobbyTrackApp ?: return
         val targetMin = intent.getIntExtra(WakeAlarmScheduler.EXTRA_TARGET, 6 * 60 + 40)
         val attempt = intent.getIntExtra(WakeAlarmScheduler.EXTRA_ATTEMPT, 0)
 
